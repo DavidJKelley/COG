@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CogExplorer without WPF: the session with a COG node (blocks, transactions, accounts, resources, search), the wallet
+    (key files in a folder, optionally password-protected), the wallet actions (register, add resources, grant, revoke,
+    lease, release, report usage) and the API tester (signed calls to COG resources). Kept in a plain net10.0 library so
+    the tests can run it; the window is CogExplorer.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CogSdk\CogSdk.csproj" />
+  </ItemGroup>
+
+</Project>

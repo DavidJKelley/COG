@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <!--
+    CogAgent: runs on each server. Records the server (processors, memory, disks) and the APIs and services on it on COG,
+    and sends a heartbeat with its status and usage every few minutes. Runs as a console app, a Windows service or a
+    systemd service. The work is done by CogSdk's CogResourceAgent. See README.md.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>cogagent-8d1f3a62-5b47-4c9e-a3f0-6e2b9d7c4a15</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CogSdk\CogSdk.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,43 @@
+<!--
+    More additions to the Helm theme (Helm.xaml, ExplorerTheme.xaml): the view-only banner shown until a wallet is opened, cards for the item's sections, and read-only
+    text areas.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ===================== View-only banner (shown until someone signs in) ===================== -->
+    <Style x:Key="ViewOnlyBanner" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource AmberTintBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AmberBrush}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="Padding" Value="16,8"/>
+    </Style>
+
+    <!-- ===================== Card: one section of an item (proposal, considerations, feedback...) ===================== -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource HullBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="14,10,14,12"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+
+    <!-- ===================== Read-only text: the item as received ===================== -->
+    <Style x:Key="ReadOnlyText" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="IsReadOnly" Value="True"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="AcceptsReturn" Value="True"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="Background" Value="{StaticResource Hull2Brush}"/>
+        <Setter Property="FontSize" Value="13"/>
+    </Style>
+
+    <!-- ===================== A line in a list of people, findings or edits ===================== -->
+    <Style x:Key="ListLine" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,2,0,2"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+
+</ResourceDictionary>

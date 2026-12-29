@@ -1,0 +1,327 @@
+<Window x:Class="CogExplorer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:CogExplorer.Views"
+        Title="COG - blockchain explorer and wallet" Height="900" Width="1600" MinWidth="1180" MinHeight="640"
+        Style="{StaticResource HelmWindow}" Closing="Window_Closing" Loaded="Window_Loaded">
+
+    <DockPanel>
+
+        <!-- ============ Command deck (Metro tiles) ============ -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource HullBrush}" BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="0,1,0,1" Padding="16,10,16,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <StackPanel Width="230" Margin="0,0,12,0">
+                        <ContentControl Style="{StaticResource GroupLabel}" Content="FIND" Background="{StaticResource CyanBrush}"/>
+                        <Border Background="{StaticResource Hull2Brush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Height="68" Padding="8,7,8,8">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="BLOCK, TX, ADDRESS OR RESOURCE" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource DimBrush}"/>
+                                <DockPanel VerticalAlignment="Bottom">
+                                    <Button DockPanel.Dock="Right" Content="Go" MinWidth="44" Margin="6,0,0,0" Style="{StaticResource CyanButton}" Click="Search_Click"/>
+                                    <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" KeyDown="SearchBox_KeyDown"
+                                             Tag="#12, hash, cog…, server:web-01" ToolTip="A block number, a block hash or transaction id, an address, a grant or lease id, or a resource id (Ctrl+F)"/>
+                                </DockPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Width="210" Margin="0,0,12,0">
+                        <ContentControl Style="{StaticResource GroupLabel}" Content="WALLET KEY" Background="{StaticResource MintBrush}"/>
+                        <Border Background="{StaticResource Hull2Brush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                Height="68" Padding="10,7,10,8" ToolTip="{Binding WalletAddress}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="SIGNING AS" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource DimBrush}"/>
+                                <TextBlock Text="{Binding WalletText}" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis"
+                                           FontFamily="{StaticResource DisplayFont}" FontSize="15" Foreground="{StaticResource TextBrush}"/>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Width="180">
+                        <ContentControl Style="{StaticResource GroupLabel}" Content="CHAIN" Background="{StaticResource SandBrush}"/>
+                        <Border Background="{StaticResource Hull2Brush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                Height="68" Padding="10,7,10,8" ToolTip="{Binding ChainDetail}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="{Binding CogApiUrl}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource DimBrush}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding ChainText}" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis"
+                                           FontFamily="{StaticResource DisplayFont}" FontSize="15" Foreground="{StaticResource TextBrush}"/>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal">
+                    <StackPanel>
+                        <ContentControl Style="{StaticResource GroupLabel}" Content="EXPLORE" Background="{StaticResource CyanBrush}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource CyanBrush}" Tag="&#xE8F1;" Content="BLOCKS" Click="Blocks_Click"
+                                    ToolTip="The newest blocks; open one to see its transactions"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource CyanBrush}" Tag="&#xE8AB;" Content="TXS" Click="Transactions_Click"
+                                    ToolTip="Transactions waiting for a block, then the newest confirmed ones"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource CyanBrush}" Tag="&#xE968;" Content="RESOURCES" Click="Resources_Click"
+                                    ToolTip="Servers, APIs and other resources recorded on the chain"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource CyanBrush}" Tag="&#xE716;" Content="ACCOUNTS" Click="Accounts_Click"
+                                    ToolTip="Servers, software, people and validators with a key on the chain"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource SandBrush}" Tag="&#xE9D5;" Content="VERIFY" Click="Verify_Click"
+                                    ToolTip="Ask the node to check every block's hash, signature and transactions"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource SandBrush}" Tag="&#xE72C;" Content="REFRESH" Click="Refresh_Click"
+                                    ToolTip="Read the chain status, the list and the open item again (F5)"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Width="1" Background="{StaticResource LineBrush}" Margin="12,18,16,0"/>
+
+                    <StackPanel>
+                        <ContentControl Style="{StaticResource GroupLabel}" Content="WALLET" Background="{StaticResource MintBrush}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource MintBrush}" Tag="&#xE8D7;" Content="OPEN" Click="OpenWallet_Click"
+                                    ToolTip="Open a key from your wallet to sign transactions and API calls"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource MintBrush}" Tag="&#xE710;" Content="NEW KEY" Click="NewKey_Click"
+                                    ToolTip="Create a new key pair in your wallet (protected by a password if you give one)"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource MintBrush}" Tag="&#xE8B5;" Content="IMPORT" Click="Import_Click"
+                                    ToolTip="Add a .cogkey file (for example made by 'cog keygen') or a private key to your wallet"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource MintBrush}" Tag="&#xE7BF;" Content="MY ITEMS" Click="MyItems_Click"
+                                    IsEnabled="{Binding HasWallet}" ToolTip="Resources the open key owns, and the grants and leases it holds"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource MintBrush}" Tag="&#xE72E;" Content="LOCK" Click="Lock_Click"
+                                    IsEnabled="{Binding HasWallet}" ToolTip="Close the open key: back to looking only"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Width="1" Background="{StaticResource LineBrush}" Margin="12,18,16,0"/>
+
+                    <StackPanel>
+                        <ContentControl Style="{StaticResource GroupLabel}" Content="ACT" Background="{StaticResource VioletBrush}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource VioletBrush}" Tag="&#xE968;" Content="RECORD" Click="Action_Click" CommandParameter="resource"
+                                    IsEnabled="{Binding HasWallet}" ToolTip="Record a server, API or other resource owned by the open key"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource VioletBrush}" Tag="&#xE8FA;" Content="GRANT" Click="Action_Click" CommandParameter="grant"
+                                    IsEnabled="{Binding HasWallet}" ToolTip="Give an account permissions on a resource you own or manage"/>
+                            <Button Style="{StaticResource Tile}" Background="{StaticResource VioletBrush}" Tag="&#xE823;" Content="LEASE" Click="Action_Click" CommandParameter="lease"
+                                    IsEnabled="{Binding HasWallet}" ToolTip="Reserve capacity of a resource for a time"/>
+                            <Button x:Name="MoreButton" Style="{StaticResource Tile}" Background="{StaticResource VioletBrush}" Tag="&#xE712;" Content="MORE" Click="More_Click"
+                                    IsEnabled="{Binding HasWallet}" ToolTip="Register this key or another one, revoke, release, report usage, heartbeat, retire"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ============ View-only banner: everything on the chain is visible, nothing is signed until a key is open ============ -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource ViewOnlyBanner}"
+                Visibility="{Binding HasWallet, Converter={x:Static views:InverseBoolToVisibility.Instance}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Open wallet" MinWidth="110" Style="{StaticResource CyanButton}" Click="OpenWallet_Click"/>
+                <TextBlock Text="&#xE7B3;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource AmberBrush}" FontSize="16"
+                           VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource SandBrush}">
+                    <Run FontWeight="Bold" Text="VIEW ONLY"/>
+                    <Run Text="  You can look at blocks, transactions, public resources and accounts. Open a wallet key to send transactions, see your private resources and call APIs with your grants."/>
+                </TextBlock>
+            </DockPanel>
+        </Border>
+
+        <!-- ============ Status strip ============ -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource HullBrush}" BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="0,1,0,0" Height="30">
+            <DockPanel>
+                <Border Background="{StaticResource CyanBrush}" CornerRadius="0,10,10,0" Height="20" Padding="14,0,14,0" VerticalAlignment="Center">
+                    <TextBlock Text="STATUS" Foreground="{StaticResource VoidBrush}" FontSize="10" FontWeight="Bold" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock DockPanel.Dock="Right" Margin="12,0,16,0" VerticalAlignment="Center" Foreground="{StaticResource DimBrush}"
+                           FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="600" Text="{Binding Settings}"/>
+                <TextBlock Margin="12,0" VerticalAlignment="Center" Text="{Binding Status}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
+        <!-- ============ Work area ============ -->
+        <Grid Margin="16,14,16,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380" MinWidth="260"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*" MinWidth="380"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="420" MinWidth="320"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- List: blocks, transactions, resources, accounts or the wallet's items -->
+            <DockPanel>
+                <ContentControl DockPanel.Dock="Top" Style="{StaticResource SectionHeader}" Content="{Binding ListTitle}" Background="{StaticResource AmberBrush}"/>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="{Binding IsResourcesMode, Converter={StaticResource B2V}}">
+                    <Button DockPanel.Dock="Right" Content="Show" Style="{StaticResource CyanButton}" Margin="8,0,0,0" Click="Resources_Click"/>
+                    <TextBox Text="{Binding ResourceFilter, UpdateSourceTrigger=PropertyChanged}" Tag="Words in the id, name, description or tags"
+                             KeyDown="ResourceFilter_KeyDown"/>
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Text="{Binding ListHint}"/>
+                <DataGrid x:Name="ListGrid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" CanUserAddRows="False" HeadersVisibility="Column"
+                          MouseDoubleClick="ListGrid_MouseDoubleClick" PreviewKeyDown="ListGrid_PreviewKeyDown">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                            <Setter Property="ToolTip" Value="{Binding ToolTip}"/>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ITEM" Binding="{Binding Title}" Width="2*"/>
+                        <DataGridTextColumn Header="WHAT" Binding="{Binding Status}" Width="*"/>
+                        <DataGridTextColumn Header="INFO" Binding="{Binding Info}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="14" HorizontalAlignment="Stretch"/>
+
+            <!-- The open item -->
+            <DockPanel Grid.Column="2">
+                <ContentControl DockPanel.Dock="Top" Style="{StaticResource SectionHeader}" Content="ON THE CHAIN" Background="{StaticResource CyanBrush}"/>
+                <Grid>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Visibility="{Binding HasDetail, Converter={x:Static views:InverseBoolToVisibility.Instance}}">
+                        <Border Width="64" Height="64" CornerRadius="32" BorderBrush="{StaticResource LineBrightBrush}" BorderThickness="2">
+                            <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource IconFont}" FontSize="24" Foreground="{StaticResource FaintBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Nothing open" Style="{StaticResource Hero}" FontSize="20" Margin="0,14,0,4"
+                                   HorizontalAlignment="Center" Foreground="{StaticResource DimBrush}"/>
+                        <TextBlock Text="Double-click a row, or type a block, transaction, address or resource in FIND." Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding HasDetail, Converter={StaticResource B2V}}">
+                        <StackPanel Margin="0,0,10,0">
+                            <TextBlock Text="{Binding Detail.Caption}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource CyanBrush}"/>
+                            <TextBlock Text="{Binding Detail.Title}" Style="{StaticResource Hero}" ToolTip="{Binding Detail.Title}" TextTrimming="CharacterEllipsis"/>
+
+                            <TextBlock Style="{StaticResource Label}" Text="FACTS"/>
+                            <Border Style="{StaticResource Card}">
+                                <ItemsControl ItemsSource="{Binding Detail.Facts}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding Mode=OneWay}" Style="{StaticResource ValueField}" TextWrapping="Wrap" Margin="0,1,0,1"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+
+                            <StackPanel Visibility="{Binding HasDetailActions, Converter={StaticResource B2V}}">
+                                <TextBlock Style="{StaticResource Label}" Text="WITH YOUR WALLET"/>
+                                <ItemsControl ItemsSource="{Binding DetailActions}" IsEnabled="{Binding HasWallet}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding Label}" Margin="0,0,8,8" MinWidth="110" Click="DetailAction_Click"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Content="Test this API" HorizontalAlignment="Left" MinWidth="130" Margin="0,0,0,8" Style="{StaticResource CyanButton}"
+                                        Visibility="{Binding CanTestApi, Converter={StaticResource B2V}}" Click="TestThisApi_Click"/>
+                            </StackPanel>
+
+                            <TextBlock Style="{StaticResource Label}" Text="LINKS"/>
+                            <Border Style="{StaticResource Card}">
+                                <ItemsControl ItemsSource="{Binding Detail.Links}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding Label}" Style="{StaticResource LinkButton}" Click="Link_Click" Margin="0,1,0,1"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Label}" Text="RECORD (JSON)"/>
+                            <TextBox Style="{StaticResource ReadOnlyText}" Text="{Binding Detail.Json, Mode=OneWay}" FontFamily="{StaticResource MonoFont}"
+                                     FontSize="12" MaxHeight="420" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="3" Width="14" HorizontalAlignment="Stretch"/>
+
+            <!-- Wallet and API tester -->
+            <DockPanel Grid.Column="4">
+                <ContentControl DockPanel.Dock="Top" Style="{StaticResource SectionHeader}" Content="WALLET AND API TESTER" Background="{StaticResource VioletBrush}"/>
+                <Border Background="{StaticResource HullBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,12,18,16">
+                        <StackPanel>
+                            <!-- Wallet -->
+                            <Border Background="{StaticResource AmberTintBrush}" BorderBrush="{StaticResource AmberBrush}" BorderThickness="3,0,0,0"
+                                    Padding="12,8" Margin="0,0,0,6"
+                                    Visibility="{Binding HasWallet, Converter={x:Static views:InverseBoolToVisibility.Instance}}">
+                                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SandBrush}"
+                                           Text="No key open. OPEN a key from your wallet, make a NEW KEY or IMPORT one. Keys stay on this computer; only signatures and public keys are sent."/>
+                            </Border>
+                            <StackPanel Visibility="{Binding HasWallet, Converter={StaticResource B2V}}">
+                                <TextBlock Style="{StaticResource Label}" Text="ADDRESS"/>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Copy" MinWidth="60" Margin="8,0,0,0" Click="CopyAddress_Click"/>
+                                    <TextBox Text="{Binding WalletAddress, Mode=OneWay}" Style="{StaticResource ValueField}" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Label}" Text="ACCOUNT"/>
+                                <TextBlock Text="{Binding WalletAccountText}" Style="{StaticResource ListLine}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button Content="Register this key" MinWidth="130" Style="{StaticResource CyanButton}" Click="Action_Click" CommandParameter="register"
+                                            Visibility="{Binding WalletRegistered, Converter={x:Static views:InverseBoolToVisibility.Instance}}"/>
+                                    <Button Content="Open account" MinWidth="110" Click="OpenAccount_Click"
+                                            Visibility="{Binding WalletRegistered, Converter={StaticResource B2V}}"/>
+                                    <Button Content="Export key…" MinWidth="100" Margin="8,0,0,0" Click="Export_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- API tester -->
+                            <ContentControl Style="{StaticResource SectionHeader}" Content="TEST AN API" Background="{StaticResource SandBrush}" Margin="0,22,0,6"/>
+                            <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap"
+                                       Text="Calls a resource's API at the endpoint recorded on the chain (or the COG node, or any URL). Signed with the open key, the resource checks your grant."/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110"/><ColumnDefinition Width="10"/><ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Label}" Text="SEND TO"/>
+                                    <ComboBox ItemsSource="{Binding ApiTargets}" SelectedItem="{Binding ApiTarget}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Visibility="{Binding IsResourceTarget, Converter={StaticResource B2V}}">
+                                    <TextBlock Style="{StaticResource Label}" Text="RESOURCE"/>
+                                    <TextBox Text="{Binding ApiResourceId, UpdateSourceTrigger=PropertyChanged}" Tag="e.g. api:billing"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110"/><ColumnDefinition Width="10"/><ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Label}" Text="METHOD"/>
+                                    <ComboBox ItemsSource="{Binding ApiMethods}" SelectedItem="{Binding ApiMethod}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource Label}" Text="PATH OR URL"/>
+                                    <TextBox Text="{Binding ApiPath, UpdateSourceTrigger=PropertyChanged}" Tag="/health, api/cog/status or https://…"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Label}" Text="HEADERS"/>
+                            <TextBox Text="{Binding ApiHeaders, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" Height="46"
+                                     VerticalScrollBarVisibility="Auto" Tag="Name: value, one per line"/>
+                            <TextBlock Style="{StaticResource Label}" Text="BODY (JSON)"/>
+                            <TextBox Text="{Binding ApiBody, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" Height="90"
+                                     VerticalScrollBarVisibility="Auto" FontFamily="{StaticResource MonoFont}" FontSize="12" Tag="Ignored for GET"/>
+                            <DockPanel Margin="0,10,0,0">
+                                <Button DockPanel.Dock="Right" Content="Send" MinWidth="110" Style="{StaticResource CyanButton}" Click="SendApi_Click"/>
+                                <CheckBox Content="Sign with the open key" IsChecked="{Binding ApiSign}" IsEnabled="{Binding HasWallet}" VerticalAlignment="Center"/>
+                            </DockPanel>
+
+                            <TextBlock Style="{StaticResource Label}" Text="RESPONSE"/>
+                            <TextBlock Text="{Binding ApiSummary}" Foreground="{StaticResource CyanBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding ApiUrl}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                            <TextBox Style="{StaticResource ReadOnlyText}" Text="{Binding ApiResponseBody, Mode=OneWay}" FontFamily="{StaticResource MonoFont}"
+                                     FontSize="12" MinHeight="120" MaxHeight="360" Margin="0,6,0,0"/>
+                            <Expander Header="Response headers" Margin="0,8,0,0" Foreground="{StaticResource DimBrush}">
+                                <TextBox Style="{StaticResource ReadOnlyText}" Text="{Binding ApiResponseHeaders, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" MaxHeight="200"/>
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

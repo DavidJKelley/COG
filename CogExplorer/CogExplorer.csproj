@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CogExplorer: the COG blockchain explorer and wallet. Look through blocks, transactions, resources and accounts on a
+    COG node without a key; open a wallet key to see your own items, send signed transactions (grant, lease, record
+    resources...) and try resource APIs with signed requests. Logic in CogExplorerCore. See README.md.
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CogExplorer</RootNamespace>
+    <!-- Lets the Windows-only project build (not run) on other machines, e.g. for CI. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CogExplorerCore\CogExplorerCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CogChain: the COG ledger. A permissioned blockchain (proof of authority) that records server and software resources,
+    who may use them (grants) and who holds them now (leases). Validator nodes seal signed blocks of signed transactions;
+    every node replays the blocks into the current state (accounts, resources, grants, leases, usage) and checks every
+    signature, hash and rule on the way. Blocks are stored in a file, in memory or in PostgreSQL (cog schema,
+    CogApi's Scripts\cog_chain.sql). Used by CogApi (the node) and CogCli (chain verification).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CogSdk\CogSdk.csproj" />
+  </ItemGroup>
+
+</Project>

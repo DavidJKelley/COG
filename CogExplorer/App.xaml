@@ -1,0 +1,16 @@
+<Application x:Class="CogExplorer.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- The Helm theme, a drop-down list and value fields, and the cards and banner. -->
+                <ResourceDictionary Source="Theming/Helm.xaml"/>
+                <ResourceDictionary Source="Theming/ExplorerTheme.xaml"/>
+                <ResourceDictionary Source="Theming/CollectiveTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <sys:String x:Key="HelmBadge">COG</sys:String>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

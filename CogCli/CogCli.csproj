@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CogCli: the "cog" command line for COG. Create keys, register accounts, servers, APIs and services, grant and revoke
+    access, lease and release capacity, check access, call COG-protected APIs, browse blocks and verify the whole chain.
+    See README.md.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>cog</AssemblyName>
+    <RootNamespace>CogCli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CogSdk\CogSdk.csproj" />
+    <ProjectReference Include="..\CogChain\CogChain.csproj" />
+  </ItemGroup>
+
+</Project>

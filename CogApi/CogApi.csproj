@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    CogApi: a COG node (port 5192). Holds a copy of the COG chain (CogChain), takes signed transactions from servers and
+    software systems, seals blocks when it is a validator, syncs blocks with its peers, and answers questions about
+    resources, grants, leases, access and licenses. See README.md.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>cog-node-api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CogSdk\CogSdk.csproj" />
+    <ProjectReference Include="..\CogChain\CogChain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Scripts\cog_chain.sql" LogicalName="cog_chain.sql" />
+  </ItemGroup>
+
+</Project>
