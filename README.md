@@ -78,6 +78,6 @@ must be made publicly available under the terms of the
 RPL upon deployment, including qualifying internal
 commercial deployments.
 
-See the [LICENSE](LICENSE) file for complete terms.
+See the [LICENSE.md](LICENSE.md) file for complete terms.
 
 SPDX-License-Identifier: RPL-1.5
