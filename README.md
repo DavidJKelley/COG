@@ -61,9 +61,12 @@ PostgreSQL login that may create databases.
 
 ## Where this code comes from
 
-COG began as a part of ICOM, and its master code is still kept there. This repository is a copy made from it, so a change made
-here has to be taken over there as well, or the next copy overwrites it. That is also why some defaults are called `icom`, such as the
+COG began as a part of ICOM, and its master code is still kept there. This repository is a copy made from it, and
+the next copy can overwrite a change made here. That is also why some defaults are called `icom`, such as the
 product a license is for. They are part of the chain's rules, so changing them would split a chain between nodes.
+
+The license below is for the copy in this repository. It does not apply to ICOM, or to the COG code kept in ICOM, which its
+owner uses on separate terms.
 
 ## License
 
@@ -78,6 +81,6 @@ must be made publicly available under the terms of the
 RPL upon deployment, including qualifying internal
 commercial deployments.
 
-See the [LICENSE.md](LICENSE.md) file for complete terms.
+See the [LICENSE](LICENSE) file for complete terms.
 
 SPDX-License-Identifier: RPL-1.5
