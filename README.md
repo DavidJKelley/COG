@@ -67,4 +67,17 @@ product a license is for. They are part of the chain's rules, so changing them w
 
 ## License
 
-No license has been chosen yet. Until there is a LICENSE file here, all rights are reserved.
+COG is licensed under the Reciprocal Public License
+Version 1.5 (RPL-1.5).
+
+Commercial use, modification, and redistribution are
+permitted subject to the terms of the license.
+
+Modifications, derivative works, and required components
+must be made publicly available under the terms of the
+RPL upon deployment, including qualifying internal
+commercial deployments.
+
+See the [LICENSE](LICENSE) file for complete terms.
+
+SPDX-License-Identifier: RPL-1.5
