@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CogSdk: the C# SDK for COG, a blockchain of server and software resources.
+      * Keys and signing (CogKeyPair: ECDSA P-256), addresses, signed transactions and signed HTTP requests.
+      * The models of the chain: accounts, resources, access grants, leases, blocks, and the transaction payloads.
+      * CogClient: a typed client for CogApi (the COG node), with one call per thing a server or program does on COG.
+      * For people building resources or APIs for COG: UseCogAccess() protects an ASP.NET Core API with COG grants,
+        CogResourceAgent registers a server or service on the chain and keeps its status and usage current,
+        and ServerResourceProbe measures the machine it runs on.
+    It depends on nothing else in this repository, so it can be packed (dotnet pack) and used anywhere.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageId>Cog.Sdk</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>COG contributors</Authors>
+    <Description>SDK for COG, the resource blockchain: keys, signed transactions, the COG API client, access middleware for resource APIs and the resource agent.</Description>
+    <PackageTags>cog;blockchain;resources;sdk</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- HttpClient, hosting, configuration and the middleware types come with the ASP.NET Core shared framework. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
