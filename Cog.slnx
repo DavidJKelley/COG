@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="CogAgent/CogAgent.csproj" />
+  <Project Path="CogApi/CogApi.csproj" />
+  <Project Path="CogChain/CogChain.csproj" />
+  <Project Path="CogCli/CogCli.csproj" />
+  <Project Path="CogExplorer/CogExplorer.csproj" />
+  <Project Path="CogExplorerCore/CogExplorerCore.csproj" />
+  <Project Path="CogSdk/CogSdk.csproj" />
+  <Project Path="Tests/CogTests.csproj" />
+</Solution>

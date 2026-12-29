@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The tests of COG, a console program. See README.md. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CogTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CogSdk\CogSdk.csproj" />
+    <ProjectReference Include="..\CogChain\CogChain.csproj" />
+    <ProjectReference Include="..\CogApi\CogApi.csproj" />
+    <ProjectReference Include="..\CogCli\CogCli.csproj" />
+    <ProjectReference Include="..\CogExplorerCore\CogExplorerCore.csproj" />
+  </ItemGroup>
+
+</Project>
