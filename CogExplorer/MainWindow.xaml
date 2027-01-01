@@ -1,4 +1,6 @@
 <!--
+  Copyright (c) 2026 iEmbodied.ai
+
   Unless explicitly acquired and licensed from Licensor under another license, the contents of this file are
   subject to the Reciprocal Public License ("RPL") Version 1.5, or subsequent versions as allowed by the RPL,
   and You may not copy or use this file in either source code or executable form, except in compliance with the
@@ -12,11 +14,14 @@
 <Window x:Class="CogExplorer.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theming="clr-namespace:CogExplorer.Theming"
         xmlns:views="clr-namespace:CogExplorer.Views"
         Title="COG - blockchain explorer and wallet" Height="900" Width="1600" MinWidth="1180" MinHeight="640"
         Style="{StaticResource HelmWindow}" Closing="Window_Closing" Loaded="Window_Loaded">
 
-    <DockPanel>
+    <!-- The loading screen lies over everything; the content stays hidden until there is something in it. -->
+    <Grid>
+    <DockPanel x:Name="Deck">
 
         <!-- ============ Command deck (Metro tiles) ============ -->
         <Border DockPanel.Dock="Top" Background="{StaticResource HullBrush}" BorderBrush="{StaticResource LineBrush}"
@@ -335,4 +340,6 @@
             </DockPanel>
         </Grid>
     </DockPanel>
+    <theming:NeonLoader x:Name="Loader" Title="COG Explorer"/>
+    </Grid>
 </Window>

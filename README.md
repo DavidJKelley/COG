@@ -65,6 +65,8 @@ COG began as a part of ICOM, and its master code is still kept there. This repos
 the next copy can overwrite a change made here. That is also why some defaults are called `icom`, such as the
 product a license is for. They are part of the chain's rules, so changing them would split a chain between nodes.
 
+Copyright (c) 2026 iEmbodied.ai
+
 The license below is for the copy in this repository. It does not apply to ICOM, or to the COG code kept in ICOM, which its
 owner uses on separate terms.
 

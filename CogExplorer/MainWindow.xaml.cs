@@ -1,3 +1,5 @@
+// Copyright (c) 2026 iEmbodied.ai
+//
 // Unless explicitly acquired and licensed from Licensor under another license, the contents of this file are
 // subject to the Reciprocal Public License ("RPL") Version 1.5, or subsequent versions as allowed by the RPL,
 // and You may not copy or use this file in either source code or executable form, except in compliance with the
@@ -43,6 +45,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Loader.Covers = Deck;
         InputBindings.Add(new KeyBinding(new RelayCommand(() => Refresh_Click(this, new RoutedEventArgs())), Key.F5, ModifierKeys.None));
         InputBindings.Add(new KeyBinding(new RelayCommand(() => { SearchBox.Focus(); SearchBox.SelectAll(); }), Key.F, ModifierKeys.Control));
     }
@@ -60,8 +63,7 @@ public partial class MainWindow : Window
     /// <summary>Settings are read once: appsettings.json, then environment variables. Then the newest blocks are shown.</summary>
     private async void Window_Loaded(Object sender, RoutedEventArgs e)
     {
-        IsEnabled = false;
-        Cursor = Cursors.Wait;
+        Loader.Say("Reading the settings");
         try
         {
             IConfigurationRoot configuration = await Task.Run(() => CogExplorerConfiguration.Load());
@@ -71,20 +73,19 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException or FormatException or UriFormatException or HttpRequestException)
         {
-            HelmDialog.Show(this, ex.Message, "Settings", MessageBoxButton.OK, MessageBoxImage.Error);
-            Close();
+            if (!Loader.IsClosed)
+            {
+                HelmDialog.Show(this, ex.Message, "Settings", MessageBoxButton.OK, MessageBoxImage.Error);
+                Close();
+            }
             return;
-        }
-        finally
-        {
-            Cursor = null;
-            IsEnabled = true;
         }
         await Busy(async () =>
         {
             await LoadStatusAsync();
             await LoadBlocksAsync();
-        }, quiet: true);
+        }, quiet: true, "Reading the chain");
+        await Loader.RevealAsync();
     }
 
     /// <summary>Closes the key and the client.</summary>
@@ -294,14 +295,8 @@ public partial class MainWindow : Window
         {
             return;
         }
-        List<WalletEntry> entries;
-        try
+        if (await FromWalletAsync(wallet => wallet.List()) is not List<WalletEntry> entries)
         {
-            entries = Session.Wallet.List();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            HelmDialog.Show(this, ex.Message, Caption, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
         if (entries.Count == 0)
@@ -357,21 +352,14 @@ public partial class MainWindow : Window
         {
             return;
         }
-        WalletEntry entry;
-        try
+        if (await FromWalletAsync(wallet => wallet.Create(name, password)) is WalletEntry entry)
         {
-            entry = Session.Wallet.Create(name, password);
+            await OpenKeyAsync(entry, password.Length == 0 ? null : password);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or CryptographicException)
-        {
-            HelmDialog.Show(this, ex.Message, "New key", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
-        }
-        await OpenKeyAsync(entry, password.Length == 0 ? null : password);
     }
 
     /// <summary>Imports a key file into the wallet.</summary>
-    private void Import_Click(Object sender, RoutedEventArgs e)
+    private async void Import_Click(Object sender, RoutedEventArgs e)
     {
         if (_vm == null)
         {
@@ -382,30 +370,28 @@ public partial class MainWindow : Window
         {
             return;
         }
-        try
+        if (await FromWalletAsync(_ => CogKeyPair.ReadKeyFile(dialog.FileName)) is not CogKeyFile file)
         {
-            CogKeyFile file = CogKeyPair.ReadKeyFile(dialog.FileName);
-            String? filePassword = null;
-            if (!String.IsNullOrWhiteSpace(file.EncryptedPrivateKey))
+            return;
+        }
+        String? filePassword = null;
+        if (!String.IsNullOrWhiteSpace(file.EncryptedPrivateKey))
+        {
+            filePassword = Prompt.AskPassword(this, "Import key", "The key file is protected: type its password. It stays protected with the same password.", okText: "Import");
+            if (filePassword == null)
             {
-                filePassword = Prompt.AskPassword(this, "Import key", "The key file is protected: type its password. It stays protected with the same password.", okText: "Import");
-                if (filePassword == null)
-                {
-                    return;
-                }
+                return;
             }
-            WalletEntry entry = Session.Wallet.ImportFile(dialog.FileName, filePassword);
+        }
+        if (await FromWalletAsync(wallet => wallet.ImportFile(dialog.FileName, filePassword)) is WalletEntry entry)
+        {
             Vm.Status = $"Imported {entry.Name} ({entry.Address}). OPEN it to sign with it.";
             HelmDialog.Show(this, Vm.Status, "Import key", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException or CryptographicException or ArgumentException or FormatException)
-        {
-            HelmDialog.Show(this, ex.Message, "Import key", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
     /// <summary>Copies the open key's file out of the wallet (a backup or for another computer).</summary>
-    private void Export_Click(Object sender, RoutedEventArgs e)
+    private async void Export_Click(Object sender, RoutedEventArgs e)
     {
         if (_vm == null || Session.WalletEntry is not WalletEntry entry)
         {
@@ -419,15 +405,19 @@ public partial class MainWindow : Window
         {
             return;
         }
-        try
+        await Busy(async () =>
         {
-            Session.Wallet.Export(entry, dialog.FileName, overwrite: true);
+            await Task.Run(() => Session.Wallet.Export(entry, dialog.FileName, overwrite: true));
             Vm.Status = "Exported " + entry.Name + " to " + dialog.FileName + (entry.Protected ? " (still password-protected)." : ". Keep it safe: it holds the private key unprotected.");
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            HelmDialog.Show(this, ex.Message, "Export key", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
+        }, what: "Writing the key file");
+    }
+
+    /// <summary>Does something with the wallet's files in the background: a password takes a while to work out, on purpose. Null when it failed, which was said.</summary>
+    private async Task<T?> FromWalletAsync<T>(Func<CogWallet, T> read) where T : class
+    {
+        T? found = null;
+        await Busy(async () => found = await Task.Run(() => read(Session.Wallet)), what: "Opening the wallet");
+        return Loader.IsClosed ? null : found;
     }
 
     /// <summary>Closes the open key.</summary>
@@ -451,8 +441,15 @@ public partial class MainWindow : Window
     {
         if (_vm != null && Vm.WalletAddress.Length > 0)
         {
-            Clipboard.SetText(Vm.WalletAddress);
-            Vm.Status = "Address copied.";
+            try
+            {
+                Clipboard.SetText(Vm.WalletAddress);
+                Vm.Status = "Address copied.";
+            }
+            catch (System.Runtime.InteropServices.COMException)
+            {
+                Vm.Status = "The clipboard is in use by another program; try again.";
+            }
         }
     }
 
@@ -572,14 +569,17 @@ public partial class MainWindow : Window
 
     #region Busy
 
-    /// <summary>Runs work with the window disabled; failures are shown in the status strip and, unless quiet, a dialog.</summary>
-    private async Task Busy(Func<Task> work, Boolean quiet = false)
+    /// <summary>Runs work under the loading screen: the content waits, the window can still be moved and closed. Problems go to the status bar and (unless quiet) a dialog.</summary>
+    private async Task Busy(Func<Task> work, Boolean quiet = false, String what = "Asking the COG node")
     {
-        IsEnabled = false;
-        Cursor = Cursors.Wait;
+        using IDisposable veil = Loader.Work(what);
         try
         {
             await work();
+        }
+        catch (Exception) when (Loader.IsClosed)
+        {
+            // The window was closed meanwhile, which also closed the connection: there is nowhere to say it.
         }
         catch (Exception ex) when (ex is CogApiException or HttpRequestException or InvalidOperationException or ArgumentException or FormatException
             or TimeoutException or TaskCanceledException or CryptographicException or IOException or InvalidDataException or UnauthorizedAccessException or KeyNotFoundException)
@@ -595,11 +595,6 @@ public partial class MainWindow : Window
             {
                 HelmDialog.Show(this, message, Caption, MessageBoxButton.OK, MessageBoxImage.Error);
             }
-        }
-        finally
-        {
-            Cursor = null;
-            IsEnabled = true;
         }
     }
 

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 iEmbodied.ai
+//
 // Unless explicitly acquired and licensed from Licensor under another license, the contents of this file are
 // subject to the Reciprocal Public License ("RPL") Version 1.5, or subsequent versions as allowed by the RPL,
 // and You may not copy or use this file in either source code or executable form, except in compliance with the
@@ -79,7 +81,8 @@ namespace CogExplorerCore
         /// <summary>Opens a wallet key (its password when protected) and reads its account.</summary>
         public async Task OpenWalletAsync(WalletEntry entry, String? password, CancellationToken cancellationToken = default)
         {
-            CogKeyPair key = Wallet.Open(entry, password);
+            // In the background: working out the password's key takes a while. What follows tells the window, so it goes on where it was called.
+            CogKeyPair key = await Task.Run(() => Wallet.Open(entry, password), cancellationToken);
             CloseWallet();
             _key = key;
             _walletEntry = entry;

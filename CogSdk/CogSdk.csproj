@@ -1,4 +1,6 @@
 <!--
+  Copyright (c) 2026 iEmbodied.ai
+
   Unless explicitly acquired and licensed from Licensor under another license, the contents of this file are
   subject to the Reciprocal Public License ("RPL") Version 1.5, or subsequent versions as allowed by the RPL,
   and You may not copy or use this file in either source code or executable form, except in compliance with the
@@ -30,7 +32,8 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <PackageId>Cog.Sdk</PackageId>
     <Version>1.0.0</Version>
-    <Authors>COG contributors</Authors>
+    <Authors>iEmbodied.ai</Authors>
+    <Copyright>Copyright (c) 2026 iEmbodied.ai</Copyright>
     <PackageLicenseExpression>RPL-1.5</PackageLicenseExpression>
     <Description>SDK for COG, the resource blockchain: keys, signed transactions, the COG API client, access middleware for resource APIs and the resource agent.</Description>
     <PackageTags>cog;blockchain;resources;sdk</PackageTags>

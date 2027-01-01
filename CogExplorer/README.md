@@ -74,7 +74,7 @@ dotnet run --project CogExplorer
 ## Code
 
 `CogExplorer` (WPF): `MainWindow` (deck, list, item, wallet and API tester; every action runs through `Busy`, which
-shows failures in the status strip and a dialog), `MainViewModel`, `Views\ActionWindow` (a wallet action's form, built
+lays the loading screen (`Theming\NeonLoader.cs`) over the content and shows failures in the status strip and a dialog), `MainViewModel`, `Views\ActionWindow` (a wallet action's form, built
 from its fields), `Views\Prompt` (name, password and pick-a-key dialogs), `DetailAction`, `RelayCommand`,
 `Views\InverseBoolToVisibility`.
 

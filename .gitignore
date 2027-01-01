@@ -1,0 +1,20 @@
+# Build output and editors
+[Bb]in/
+[Oo]bj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.nupkg
+
+# Chains, private keys and license keys
+cog-data/
+*.cogkey
+*.license
+
+# Local settings that can hold secrets
+.env
+.env.*
+*.env
+*.pubxml
+appsettings.*.local.json
